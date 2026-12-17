@@ -15,6 +15,10 @@ from math import gcd, isqrt
 
 MR_BASES = (2, 325, 9375, 28178, 450775, 9780504, 1795265022)
 TINY = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+# each tuple is exact for every value below the bound noted next to it
+BASES_4 = (2, 3, 5, 7)                      # below 3215031751
+BASES_6 = (2, 3, 5, 7, 11, 13)              # below 3474749660383
+BASES_7 = (2, 3, 5, 7, 11, 13, 17)          # below 341550071728321
 
 
 def small_primes(limit):
@@ -28,7 +32,7 @@ def small_primes(limit):
     return out
 
 
-SMALL = small_primes(3000)
+SMALL = tuple(small_primes(3000))
 
 
 def is_prime(n):
@@ -42,7 +46,15 @@ def is_prime(n):
     while not d & 1:
         d >>= 1
         s += 1
-    for a in MR_BASES:
+    if n < 3215031751:
+        bases = BASES_4
+    elif n < 3474749660383:
+        bases = BASES_6
+    elif n < 341550071728321:
+        bases = BASES_7
+    else:
+        bases = MR_BASES
+    for a in bases:
         a %= n
         if a < 2:
             continue
@@ -117,6 +129,8 @@ def pollard(n):
 
 
 def factor(n, out):
+    if n < 2:
+        return
     for p in SMALL:
         if n % p == 0:
             while n % p == 0:
@@ -147,12 +161,27 @@ def factor(n, out):
         stack.append(m // d)
 
 
-def solve(text):
+def parse_values(text):
     parts = text.split()
     if not parts:
-        return ""
-    count = int(parts[0])
-    values = [int(v) for v in parts[1:1 + count]]
+        return []
+    try:
+        count = int(parts[0])
+    except ValueError:
+        return [int(tok) for tok in parts if tok.lstrip("+-").isdigit()]
+    if count <= 0:
+        return []
+    values = []
+    for token in parts[1:1 + count]:
+        try:
+            values.append(int(token))
+        except ValueError:
+            pass
+    return values
+
+
+def solve(text):
+    values = parse_values(text)
     cache = {}
     lines = []
     for x in values:
@@ -164,6 +193,8 @@ def solve(text):
             line = " ".join(map(str, facts))
             cache[x] = line
         lines.append(line)
+    if not lines:
+        return ""
     return "\n".join(lines) + "\n"
 
 
