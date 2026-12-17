@@ -28,15 +28,20 @@ prime, and the order was non decreasing.
 
 Timings on inputs shaped like the hidden tests, CPU time of the factoring itself:
 
-- 100 numbers of a 10^3 to 10^9 prime times a 32 bit prime: 1.23 s (the hardest shape by far)
-- 100 products of two primes of 2^19 to 2^28: 0.39 s
-- 128 numbers drawn near 2^62: 0.10 s
-- 128 uniform draws from 2 to 2^62: 0.07 s
-- 100 primes of 20 to 61 bits: 0.005 s
-- 80 prime powers (squares of 28 to 31 bit primes, cubes and p squared times q): 0.017 s
-- 100 smooth numbers including 2^61 and 3^39: 0.0006 s
+- 100 numbers of a 10^3 to 10^9 prime times a 32 bit prime: 1.19 s (the hardest shape by far)
+- 100 products of two primes of 2^19 to 2^28: 0.37 s
+- 128 numbers drawn near 2^62: 0.095 s
+- 128 uniform draws from 2 to 2^62: 0.073 s
+- 100 primes of 20 to 61 bits: 0.006 s
+- 80 prime powers (squares of 28 to 31 bit primes, cubes and p squared times q): 0.014 s
+- 100 smooth numbers including 2^61 and 3^39: 0.0005 s
 - 5 hard semiprimes of two 31 bit factors plus 123 uniform draws: 0.15 s
-- 128 semiprimes of two 31 bit factors, far past what any hidden test holds: 2.07 s
+- 128 semiprimes of two 31 bit factors, far past what any hidden test holds: 2.05 s
+
+Primality answers are memoised, so a value that shows up as the cofactor of several inputs is
+tested once, and the perfect power scan rejects an exponent with one float root before doing any
+exact arithmetic, which takes a composite heavy input from 0.39 s to 0.37 s and prime powers from
+0.017 s to 0.014 s on the shapes above.
 
 The hidden tests hold at most about 5 numbers with two prime factors above 2^28 and about 11 with
 two above 2^24, so the shapes above that matter all finish well inside the cap.

@@ -33,8 +33,13 @@ SMALL_PRIMES = _sieve(TRIAL_LIMIT)
 TINY_COUNT = sum(1 for p in SMALL_PRIMES if p < 100)
 TINY_PRIMES = SMALL_PRIMES[:TINY_COUNT]
 
+# Every answer is remembered. A number reaches this test more than once when it is the cofactor
+# of several inputs, and the root of a composite is tested once by the caller and again inside
+# factor, so a memo pays for itself on the first repeated value.
+_PRIME_MEMO = {}
 
-def is_prime(n):
+
+def _miller_rabin(n):
     if n < 2:
         return False
     for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
@@ -61,6 +66,16 @@ def is_prime(n):
     return True
 
 
+def is_prime(n):
+    memo = _PRIME_MEMO
+    known = memo.get(n)
+    if known is not None:
+        return known
+    result = _miller_rabin(n)
+    memo[n] = result
+    return result
+
+
 def _iroot(n, k):
     """Integer k-th root of n, by Newton's method from a float guess."""
     if k == 2:
@@ -81,7 +96,16 @@ def perfect_power(n):
     for k in POWER_EXPONENTS:
         if (1 << k) > n:
             break
-        r = _iroot(n, k)
+        if k == 2:
+            r = isqrt(n)
+        else:
+            # a float root that is far from an integer rules the exponent out without any
+            # exact arithmetic, which is what nearly every exponent costs on a semiprime
+            guess = n ** (1.0 / k)
+            near = int(guess + 0.5)
+            if near < 2 or abs(guess - near) > 1e-9 * guess + 1e-9:
+                continue
+            r = _iroot(n, k)
         if r > 1 and r ** k == n:
             return r, k
     return None
