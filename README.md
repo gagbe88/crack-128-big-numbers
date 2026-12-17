@@ -20,7 +20,7 @@ wall time each, all four matching. The cap is 0.75 s per test.
 
 A separate test script checked the answers against an independent slow trial division reference
 on 300 numbers below 10^9, against published factorisations for 21 numbers (561, 1105, 1729,
-2047, 3215031751, 4294967297, 2^61 - 1, 2^61, 3^39, 2^62 - 1, 2^62 - 2, the largest prime below
+2047, 3215031751, 4294967297, 2^61 minus 1, 2^61, 3^39, 2^62 minus 1, 2^62 minus 2, the largest prime below
 2^62, the square of 999999937, a cube of 65537 and others), and against a twelve base Miller
 Rabin check of every factor on 24 random composites built from primes of 28 to 31 bits, 18 to 22
 bits and squares of primes of 20 to 26 bits. Every product rebuilt its input, every factor was
